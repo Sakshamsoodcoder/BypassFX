@@ -10,6 +10,7 @@ const router   = express.Router();
 const { body } = require('express-validator');
 
 const { protect }             = require('../middleware/auth');
+const { userLimiter }         = require('../middleware/rateLimiter');
 const { getMe, updateMe, deleteMe } = require('../controllers/user.controller');
 
 const validate = (req, res, next) => {
@@ -26,8 +27,8 @@ const updateRules = [
   body('email').optional().isEmail().withMessage('Valid email required').normalizeEmail()
 ];
 
-// All routes require a valid JWT
-router.use(protect);
+// All routes require a valid JWT and are rate-limited per user
+router.use(protect, userLimiter);
 
 router.get('/',    getMe);
 router.patch('/',  updateRules, validate, updateMe);

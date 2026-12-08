@@ -11,6 +11,7 @@ const router   = express.Router();
 const { body } = require('express-validator');
 
 const { protect }                                              = require('../middleware/auth');
+const { userLimiter }                                          = require('../middleware/rateLimiter');
 const { getHistory, saveConversion, deleteConversion, clearHistory } = require('../controllers/history.controller');
 
 const validate = (req, res, next) => {
@@ -29,8 +30,8 @@ const saveRules = [
   body('toAmount').isFloat({ min: 0 }).withMessage('toAmount must be a positive number')
 ];
 
-// All routes require a valid JWT
-router.use(protect);
+// All routes require a valid JWT and are rate-limited per user
+router.use(protect, userLimiter);
 
 router.get('/',    getHistory);
 router.post('/',   saveRules, validate, saveConversion);

@@ -14,17 +14,28 @@ const helmet   = require('helmet');
 const morgan   = require('morgan');
 
 const { connectDB, isDBConnected } = require('./config/db');
-const { apiLimiter } = require('./middleware/rateLimiter');
+const { publicApiLimiter } = require('./middleware/rateLimiter');
 
 const authRoutes    = require('./routes/auth.routes');
 const userRoutes    = require('./routes/user.routes');
 const historyRoutes = require('./routes/history.routes');
 
 // ─── Connect to MongoDB ───────────────────────────────────────────────────────
-connectDB();
+if (require.main === module) {
+  connectDB();
+}
 
 // ─── Express App Setup ────────────────────────────────────────────────────────
 const app = express();
+
+// Configure Express trust proxy from env (e.g. TRUST_PROXY=1)
+const rawTrustProxy = process.env.TRUST_PROXY;
+if (rawTrustProxy !== undefined && rawTrustProxy !== '') {
+  if (rawTrustProxy === 'true') app.set('trust proxy', true);
+  else if (rawTrustProxy === 'false') app.set('trust proxy', false);
+  else if (/^\d+$/.test(rawTrustProxy)) app.set('trust proxy', Number(rawTrustProxy));
+  else app.set('trust proxy', rawTrustProxy);
+}
 
 // Security headers with permissive CSP for flags, fonts, Google Identity Services, and chart libraries
 app.use(helmet({
@@ -105,8 +116,8 @@ if (process.env.NODE_ENV !== 'test') {
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false }));
 
-// Global rate limiter
-app.use('/api', apiLimiter);
+// Unauthenticated API rate limiter (auth routes; health check excluded)
+app.use('/api/auth', publicApiLimiter);
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
 app.use('/api/auth',    authRoutes);
@@ -155,7 +166,11 @@ app.use((err, req, res, next) => {
 
 // ─── Start Server ─────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`\n🚀 BypassFX API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
-  console.log(`   Health check → http://localhost:${PORT}/api/health\n`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`\n🚀 BypassFX API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
+    console.log(`   Health check → http://localhost:${PORT}/api/health\n`);
+  });
+}
+
+module.exports = app;

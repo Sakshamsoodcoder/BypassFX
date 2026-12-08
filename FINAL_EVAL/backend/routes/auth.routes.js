@@ -12,7 +12,15 @@ const express = require('express');
 const router  = express.Router();
 const { body } = require('express-validator');
 
-const { authLimiter } = require('../middleware/rateLimiter');
+const {
+  loginIpLimiter,
+  loginAccountLimiter,
+  signupLimiter,
+  forgotIpLimiter,
+  forgotAccountLimiter,
+  resetLimiter,
+  googleLimiter
+} = require('../middleware/rateLimiter');
 const {
   signup,
   login,
@@ -55,11 +63,11 @@ const validate = (req, res, next) => {
 };
 
 // ─── Routes ──────────────────────────────────────────────────────────────────
-router.post('/signup',          authLimiter, signupRules,  validate, signup);
-router.post('/login',           authLimiter, loginRules,   validate, login);
+router.post('/signup',          signupLimiter, signupRules, validate, signup);
+router.post('/login',           loginIpLimiter, loginAccountLimiter, loginRules, validate, login);
 router.get('/google/config',    getGoogleConfig);
-router.post('/google',          authLimiter, googleAuth);
-router.post('/forgot-password', authLimiter, forgotRules,  validate, forgotPassword);
-router.post('/reset-password',  authLimiter, resetRules,   validate, resetPassword);
+router.post('/google',          googleLimiter, googleAuth);
+router.post('/forgot-password', forgotIpLimiter, forgotAccountLimiter, forgotRules, validate, forgotPassword);
+router.post('/reset-password',  resetLimiter, resetRules, validate, resetPassword);
 
 module.exports = router;
