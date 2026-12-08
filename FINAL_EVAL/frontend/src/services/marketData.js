@@ -3,7 +3,7 @@
  * Pure helpers + Frankfurter fetches; the page component owns all state.
  */
 
-export const FRANKFURTER_BASE = 'https://api.frankfurter.app';
+export const FRANKFURTER_BASE = (import.meta.env.VITE_RATES_API_BASE || 'https://api.frankfurter.dev/v1').replace(/\/+$/, '');
 export const LIVE_TICK_INTERVAL_MS = 2500; // 2.5s live micro-ticks
 export const LIVE_POLL_INTERVAL_MS = 20000; // 20s background API sync
 

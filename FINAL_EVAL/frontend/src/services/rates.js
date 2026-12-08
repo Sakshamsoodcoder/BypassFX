@@ -3,6 +3,7 @@
  * Ported unchanged from CE-2 js/home.js.
  */
 import { USD_BASELINE_RATES } from '../data/currencies';
+import { FRANKFURTER_BASE } from './marketData';
 
 const RATES_CACHE_KEY = 'bypassfx_rates_cache';
 
@@ -22,7 +23,7 @@ export async function fetchExchangeRates(baseCurrency) {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(`https://api.frankfurter.app/latest?from=${baseCurrency}`, { signal: controller.signal });
+    const res = await fetch(`${FRANKFURTER_BASE}/latest?from=${baseCurrency}`, { signal: controller.signal });
     clearTimeout(timeoutId);
 
     if (res.ok) {

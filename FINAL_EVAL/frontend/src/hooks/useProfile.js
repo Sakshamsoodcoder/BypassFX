@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSession, history as historyApi, user as userApi } from '../services/api';
+import { FRANKFURTER_BASE } from '../services/marketData';
 import { PROFILE_BASE_RATES, tickerValues } from '../utils/profileStats';
 
 /**
@@ -58,7 +59,7 @@ export default function useProfile() {
       // Seed ticker with base rates immediately, then try live
       setTicker(tickerValues(PROFILE_BASE_RATES));
       try {
-        const ratesRes = await fetch('https://api.frankfurter.app/latest?base=USD');
+        const ratesRes = await fetch(`${FRANKFURTER_BASE}/latest?base=USD`);
         if (ratesRes.ok) {
           const data = await ratesRes.json();
           if (!cancelled && data && data.rates) setTicker(tickerValues(data.rates));
