@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BypassFX — Currency Arbitrage & Smart Multi-Hop Route Finder</title>
+  <meta name="description" content="Compare exchange rates, conversion fees, and multi-hop currency routes to discover the most efficient way to convert and move your money.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       Liquid Glass SVG Distortion Filter
+       ============================================================ -->
+  <svg width="0" height="0" class="liquid-glass-svg-defs" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;">
+    <defs>
+      <filter id="glass-distortion" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence 
+          type="fractalNoise" 
+          baseFrequency="0.012 0.012"
+          numOctaves="2" 
+          seed="92" 
+          result="noise" 
+        />
+        <feGaussianBlur 
+          in="noise" 
+          stdDeviation="2" 
+          result="blurred" 
+        />
+        <feDisplacementMap 
+          in="SourceGraphic" 
+          in2="blurred" 
+          scale="45"
+          xChannelSelector="R" 
+          yChannelSelector="G" 
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- ============================================================
+       1. Navigation Bar
+       ============================================================ -->
+  <header class="navbar-wrapper">
+    <div class="container navbar">
+      <a href="index.html" class="brand-link" id="navBrandLogo">
+        <img src="assets/logo.svg" alt="BypassFX Logo">
+        <span class="brand-name">BypassFX</span>
+      </a>
+
+      <nav class="nav-center">
+        <a href="index.html" class="nav-link active">Home</a>
+        
+        <a href="rates.html" class="nav-link" id="navLinkRates">Live Rates</a>
+        
+        <a href="#featuresSection" class="nav-link" id="navLinkFeatures">Features</a>
+        <a href="#currenciesSection" class="nav-link" id="navLinkCurrencies">Currencies</a>
+        
+      </nav>
+
+      <div class="nav-right" id="navRightContainer">
+        <a href="login.html" class="btn-nav-login" id="navBtnLogin">Log in</a>
+        <a href="signup.html" class="btn-nav-signup" id="navBtnSignup">Sign up</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggleBtn" aria-label="Toggle Navigation Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav" id="mobileNavDrawer">
+      <a href="index.html" class="active">Home</a>
+      <a href="rates.html">Live Rates</a>
+      <a href="#featuresSection">Features</a>
+      <a href="#currenciesSection">Currencies</a>
+      <div class="mobile-nav-auth" id="mobileNavAuthContainer">
+        <a href="login.html" class="btn-secondary" style="text-align: center;">Log in</a>
+        <a href="signup.html" class="btn-primary" style="text-align: center;">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         2. Hero Section
+         ============================================================ -->
+    <section class="hero-section" id="heroSection">
+      <div class="container hero-grid">
+        <!-- Left Hero Content -->
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="star-pill">★ 4.9</span>
+            <span>Real-Time Arbitrage Engine • Mid-Market Rates</span>
+          </div>
+
+          <h1 class="hero-title">
+            Find the Best Path for <em>Your Money.</em>
+          </h1>
+
+          <p class="hero-desc">
+            Compare exchange rates, conversion fees, and multi-hop routes to discover the most efficient way to move your money.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#converterSection" class="btn-primary" id="heroBtnStart">
+              <span>Start Converting</span>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                <path d="M4.167 10h11.666M10.833 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="#historySection" class="btn-secondary" id="heroBtnHistory">
+              View History
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-value">0%</span>
+              <span class="stat-label">Hidden Bank Spreads</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">30+</span>
+              <span class="stat-label">Route Combinations</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">&lt; 150ms</span>
+              <span class="stat-label">Graph Execution</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Hero Visual Container -->
+        <div class="hero-image-wrapper" id="heroVisualContainer">
+          <img src="assets/images/hero.png" alt="BypassFX Arbitrage Visualizer" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          
+          <!-- Fallback Mockup Graphic if image is not yet supplied -->
+          <div class="hero-mockup-fallback" style="display: none;">
+            <div class="mockup-top">
+              <div class="mockup-chip">
+                <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34D399;"></span>
+                <span>GRAPH ENGINE ACTIVE</span>
+              </div>
+              <span style="font-size: 0.8rem; font-family: var(--font-mono); color: var(--text-inverse-muted);">Dijkstra v2.4</span>
+            </div>
+
+            <div class="mockup-route-card">
+              <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-electric); font-weight: 700;">
+                OPTIMAL ROUTE SIMULATION
+              </div>
+              <div class="mockup-nodes">
+                <div class="mockup-node">
+                  <div class="curr">₹10,000</div>
+                  <div class="sub">INR · Source</div>
+                </div>
+                <div class="mockup-arrow">➔</div>
+                <div class="mockup-node">
+                  <div class="curr">$115.14</div>
+                  <div class="sub">USD · Hub</div>
+                </div>
+                <div class="mockup-arrow">➔</div>
+                <div class="mockup-node" style="border: 1.5px solid #34D399; background: rgba(52, 211, 153, 0.2);">
+                  <div class="curr" style="color: #A7F3D3;">€108.42</div>
+                  <div class="sub" style="color: #A7F3D3;">EUR · Target</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mockup-bottom">
+              <span>Direct Bank Yield: €106.29</span>
+              <strong>+€2.13 Added Savings</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. Live Ticker Section (Moves from Left to Right Infinitely)
+         ============================================================ -->
+    <div class="ticker-section" aria-label="Live Mid-Market Foreign Exchange Trends">
+      <div class="container ticker-wrapper">
+        <div class="ticker-track-home" id="tickerTrackHome">
+          <!-- Populated dynamically via JS: USD/INR 86.8500 ▲  EUR/USD 1.0811 ▼  GBP/INR 109.6591 ▲ ... -->
+          <span class="tick-item up"><b>USD/INR</b> <span class="rate">86.8500</span> <span>▲</span></span>
+          <span class="tick-item down"><b>EUR/USD</b> <span class="rate">1.0811</span> <span>▼</span></span>
+          <span class="tick-item up"><b>GBP/INR</b> <span class="rate">109.6591</span> <span>▲</span></span>
+          <span class="tick-item down"><b>USD/JPY</b> <span class="rate">153.40</span> <span>▼</span></span>
+          <span class="tick-item up"><b>EUR/GBP</b> <span class="rate">0.8562</span> <span>▲</span></span>
+          <span class="tick-item down"><b>AUD/USD</b> <span class="rate">0.6485</span> <span>▼</span></span>
+          <span class="tick-item up"><b>USD/AED</b> <span class="rate">3.6720</span> <span>▲</span></span>
+          <span class="tick-item down"><b>USD/CAD</b> <span class="rate">1.3850</span> <span>▼</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         4. Value Pillars (Take Control of Your Money)
+         ============================================================ -->
+    <section class="pillars-section">
+      <div class="container">
+        <div class="pillars-grid">
+          <!-- Pillar 1 -->
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M16 8l-8 8"></path>
+                <path d="M16 16V8H8"></path>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h3>Multi-Hop Graph Arbitrage</h3>
+              <p>Routing capital through liquid intermediary currencies to bypass direct high-margin corridors.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h3>Zero Hidden Bank Spreads</h3>
+              <p>Compare verified provider fees side-by-side with transparent breakdown before every transfer.</p>
+            </div>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="pillar-content">
+              <h3>Real-Time Live Rates</h3>
+              <p>Always benchmarked against real mid-market exchange rates without markup or legacy delays.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. Smart Global Transfers & 3D Interactive Card Showcase
+         ============================================================ -->
+    <section class="smart-showcase-section" id="smartRoutingShowcase">
+      <div class="container">
+        <div class="smart-showcase-grid">
+          <!-- Left Column: Marketing Content & Value Proposition -->
+          <div class="smart-showcase-content">
+            <div class="smart-badge-wrap">
+              <span class="section-tag-pill">
+                <span class="tag-pulse-dot"></span>
+                SMART GLOBAL TRANSFERS
+              </span>
+            </div>
+
+            <h2 class="smart-showcase-heading">
+              Find the Smarter Route for Your Money.
+            </h2>
+
+            <p class="smart-showcase-desc">
+              BypassFX helps users navigate global currency transfers with greater transparency. Compare exchange rates, analyze provider spreads, and discover smarter conversion routes before making a transfer.
+            </p>
+
+            <ul class="smart-feature-checklist">
+              <li class="smart-feature-item">
+                <div class="check-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span>Compare exchange rates across routes</span>
+              </li>
+              <li class="smart-feature-item">
+                <div class="check-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span>Identify hidden spreads and transfer costs</span>
+              </li>
+              <li class="smart-feature-item">
+                <div class="check-icon-box">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <span>Discover smarter multi-currency paths</span>
+              </li>
+            </ul>
+
+            <div class="smart-showcase-actions">
+              <a href="rates.html" class="btn-primary smart-cta-btn">
+                <span>Explore Exchange Rates</span>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                  <path d="M4.167 10h11.666M10.833 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <a href="#howItWorksSection" class="btn-secondary smart-secondary-btn">
+                <span>How BypassFX Works →</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive 3D BypassFX Smart Currency Card -->
+          <div class="smart-showcase-visual">
+            <div class="card-visual-wrapper">
+              <div class="card-ambient-glow"></div>
+
+              <div class="flip-card" id="bypassfxFlipCard" tabindex="0" role="region" aria-label="Interactive 3D BypassFX Smart Currency Card">
+                <div class="flip-card-inner">
+
+                  <!-- FRONT OF CARD -->
+                  <div class="flip-card-front">
+                    <!-- Subtle Background Vector / Circuit Overlay -->
+                    <div class="card-circuit-bg"></div>
+                    <div class="card-shimmer-highlight"></div>
+
+                    <!-- Top Header: Logo + Subtitle + Contactless Wave -->
+                    <div class="card-header-row">
+                      <div class="card-brand-group">
+                        <div class="card-logo-symbol">
+                          <img src="assets/logo.svg" alt="BypassFX" width="28" height="28">
+                        </div>
+                        <div class="card-brand-texts">
+                          <span class="card-brand-title">BYPASSFX</span>
+                          <span class="card-brand-sub">SMART ROUTING</span>
+                        </div>
+                      </div>
+
+                      <!-- Contactless & Status -->
+                      <div class="card-contactless-wrap" title="Contactless Smart Arbitrage">
+                        <svg class="contactless-wave-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                          <path d="M8.5 16.5a5 5 0 0 1 0-9"></path>
+                          <path d="M12 19a8.5 8.5 0 0 1 0-14"></path>
+                          <path d="M15.5 21.5a12 12 0 0 1 0-19"></path>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <!-- Chip & Active Route Indicator Row -->
+                    <div class="card-chip-route-row">
+                      <!-- Metallic EMV Chip -->
+                      <div class="emv-chip" title="EMV Smart Crypto Engine">
+                        <div class="chip-line horizontal"></div>
+                        <div class="chip-line vertical"></div>
+                        <div class="chip-inner-core"></div>
+                      </div>
+
+                      <!-- Route Badge -->
+                      <div class="card-route-pill">
+                        <span class="route-corridor">USD ➔ EUR ➔ INR</span>
+                        <span class="route-status-tag">BEST ROUTE FOUND ✓</span>
+                      </div>
+                    </div>
+
+                    <!-- Card Number (Arbitrage Security Protocol Code) -->
+                    <div class="card-number-display">
+                      <span>9759</span>
+                      <span>2484</span>
+                      <span>5269</span>
+                      <span>6576</span>
+                    </div>
+
+                    <!-- Footer: Cardholder & Expiry -->
+                    <div class="card-footer-row">
+                      <div class="card-holder-block">
+                        <span class="card-mini-label">NETWORK PROTOCOL</span>
+                        <span class="card-holder-name">GLOBAL CURRENCY</span>
+                      </div>
+
+                      <div class="card-expiry-block">
+                        <span class="card-mini-label">EXP / STATUS</span>
+                        <span class="card-expiry-val">LIVE / 24</span>
+                      </div>
+
+                      <!-- Hologram Security Seal -->
+                      <div class="card-hologram-seal" title="256-Bit Encrypted Routing">
+                        <div class="hologram-inner"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- BACK OF CARD -->
+                  <div class="flip-card-back">
+                    <div class="card-circuit-bg back"></div>
+
+                    <!-- Magnetic Strip -->
+                    <div class="card-magnetic-strip"></div>
+
+                    <!-- Signature & CVV Area -->
+                    <div class="card-back-body">
+                      <div class="signature-cvv-row">
+                        <div class="signature-panel">
+                          <span class="sig-pattern">DIJKSTRA PATHFINDING PROTOCOL // ENCRYPTED ARBITRAGE</span>
+                        </div>
+                        <div class="cvv-panel">
+                          <span class="cvv-label">CVV</span>
+                          <span class="cvv-number">849</span>
+                        </div>
+                      </div>
+
+                      <!-- Tagline & Route Security Summary -->
+                      <div class="card-back-info">
+                        <p class="card-back-tagline">"Navigate Money Smarter"</p>
+                        <p class="card-back-details">
+                          Zero hidden bank spreads • Optimal liquidity hops • Real-time mid-market intelligence
+                        </p>
+                      </div>
+
+                      <!-- Back Footer -->
+                      <div class="card-back-footer">
+                        <div class="card-back-brand">
+                          <img src="assets/logo.svg" alt="BypassFX" width="18" height="18">
+                          <span>BypassFX Global FX Protocol</span>
+                        </div>
+                        <span class="card-back-cert">256-BIT ENCRYPTION</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. Main Converter Section (100% Transparent Arbitrage Hub)
+         ============================================================ -->
+    <section class="converter-section" id="converterSection">
+      <div class="container">
+        <!-- Outer Banner Card (Wise 100% Transparent Inspiration) -->
+        <div class="converter-container-card">
+          <div class="converter-inner-grid">
+            <!-- Left Info Panel -->
+            <div class="converter-hero-text">
+              <span class="section-tag dark">Smart FX Calculator</span>
+              <h2>100% Transparent.<br><em>Find the Best Route.</em></h2>
+              <p>Use our graph engine to see how much more you'd receive by routing through optimal liquidity paths vs standard bank rates.</p>
+
+              <ul class="converter-highlights">
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                  <span>Dijkstra-optimized multi-hop pathfinding</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                  <span>Fixed & percentage fee deduction modeled per leg</span>
+                </li>
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                  <span>Saved locally to your personal conversion log</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Right Interactive Form Card -->
+            <div class="converter-card" id="mainConverterCard">
+              <div class="converter-card-header">
+                <h3>Currency Converter</h3>
+                <p>Find the most efficient route for your conversion.</p>
+              </div>
+
+              <form id="converterFormMain" novalidate>
+                <!-- Amount Input -->
+                <div class="input-row">
+                  <label for="convertAmount">Amount</label>
+                  <div class="input-box">
+                    <input type="number" id="convertAmount" name="amount" value="10000" min="1" step="any" placeholder="10,000" required>
+                  </div>
+                  <!-- Quick Amount Chips -->
+                  <div class="quick-chips">
+                    <button type="button" class="chip-btn" data-value="1000">1,000</button>
+                    <button type="button" class="chip-btn" data-value="10000">10,000</button>
+                    <button type="button" class="chip-btn" data-value="50000">50,000</button>
+                    <button type="button" class="chip-btn" data-value="100000">1,00,000</button>
+                  </div>
+                </div>
+
+                <!-- From Currency Custom Dropdown -->
+                <div class="input-row">
+                  <label for="fromCurrencyTrigger">From</label>
+                  <div class="custom-currency-dropdown" id="fromDropdownContainer">
+                    <button type="button" class="currency-dropdown-trigger" id="fromCurrencyTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <div class="trigger-left">
+                        <span class="trigger-flag" id="fromFlag"><img src="https://flagcdn.com/w40/in.png" srcset="https://flagcdn.com/w80/in.png 2x" width="22" height="16" alt="INR flag" class="currency-flag-img"></span>
+                        <span class="trigger-code" id="fromCode">INR</span>
+                        <span class="trigger-name" id="fromName">— Indian Rupee</span>
+                      </div>
+                      <svg class="trigger-arrow" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                      </svg>
+                    </button>
+                    <input type="hidden" id="fromCurrency" name="fromCurrency" value="INR">
+
+                    <!-- Floating Dropdown Popover -->
+                    <div class="currency-dropdown-menu" id="fromDropdownMenu" role="listbox">
+                      <div class="dropdown-search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" class="dropdown-search-input" id="fromSearchInput" placeholder="Search currency or country..." aria-label="Search source currency">
+                      </div>
+                      <div class="dropdown-quick-hubs">
+                        <span class="hubs-label">Popular:</span>
+                        <button type="button" class="hub-pill" data-target="from" data-code="INR">INR</button>
+                        <button type="button" class="hub-pill" data-target="from" data-code="USD">USD</button>
+                        <button type="button" class="hub-pill" data-target="from" data-code="EUR">EUR</button>
+                        <button type="button" class="hub-pill" data-target="from" data-code="GBP">GBP</button>
+                        <button type="button" class="hub-pill" data-target="from" data-code="AED">AED</button>
+                      </div>
+                      <div class="dropdown-currency-list" id="fromCurrencyList">
+                        <!-- Populated by JS -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Swap Button -->
+                <div class="swap-row">
+                  <button type="button" class="btn-swap" id="btnSwapCurrencies" aria-label="Swap Currencies" title="Swap currencies">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- To Currency Custom Dropdown -->
+                <div class="input-row">
+                  <label for="toCurrencyTrigger">To</label>
+                  <div class="custom-currency-dropdown" id="toDropdownContainer">
+                    <button type="button" class="currency-dropdown-trigger" id="toCurrencyTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <div class="trigger-left">
+                        <span class="trigger-flag" id="toFlag"><img src="https://flagcdn.com/w40/eu.png" srcset="https://flagcdn.com/w80/eu.png 2x" width="22" height="16" alt="EUR flag" class="currency-flag-img"></span>
+                        <span class="trigger-code" id="toCode">EUR</span>
+                        <span class="trigger-name" id="toName">— Euro</span>
+                      </div>
+                      <svg class="trigger-arrow" width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                      </svg>
+                    </button>
+                    <input type="hidden" id="toCurrency" name="toCurrency" value="EUR">
+
+                    <!-- Floating Dropdown Popover -->
+                    <div class="currency-dropdown-menu" id="toDropdownMenu" role="listbox">
+                      <div class="dropdown-search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" class="dropdown-search-input" id="toSearchInput" placeholder="Search currency or country..." aria-label="Search target currency">
+                      </div>
+                      <div class="dropdown-quick-hubs">
+                        <span class="hubs-label">Popular:</span>
+                        <button type="button" class="hub-pill" data-target="to" data-code="EUR">EUR</button>
+                        <button type="button" class="hub-pill" data-target="to" data-code="USD">USD</button>
+                        <button type="button" class="hub-pill" data-target="to" data-code="GBP">GBP</button>
+                        <button type="button" class="hub-pill" data-target="to" data-code="INR">INR</button>
+                        <button type="button" class="hub-pill" data-target="to" data-code="JPY">JPY</button>
+                      </div>
+                      <div class="dropdown-currency-list" id="toCurrencyList">
+                        <!-- Populated by JS -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Converter Options (Hops) -->
+                <div class="converter-options">
+                  <div class="hops-label-group">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hops-icon">
+                      <circle cx="18" cy="5" r="3"></circle>
+                      <circle cx="6" cy="12" r="3"></circle>
+                      <circle cx="18" cy="19" r="3"></circle>
+                      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    <label for="maxHopsTrigger">Path Depth (Max Hops)</label>
+                  </div>
+
+                  <!-- Custom Styled Hops Dropdown -->
+                  <div class="custom-hops-dropdown" id="hopsDropdownContainer">
+                    <button type="button" class="hops-dropdown-trigger" id="maxHopsTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span id="hopsTriggerLabel">3 Hops (Recommended)</span>
+                      <svg class="trigger-arrow" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                      </svg>
+                    </button>
+                    <input type="hidden" id="maxHopsSelect" name="maxHops" value="3">
+
+                    <!-- Floating Dropdown Popover -->
+                    <div class="hops-dropdown-menu" id="hopsDropdownMenu" role="listbox">
+                      <div class="hops-dropdown-item" data-value="1" role="option">
+                        <div class="item-left">
+                          <span class="hops-num-badge">1</span>
+                          <span class="hops-title">1 (Direct Only)</span>
+                        </div>
+                        <span class="item-check">✓</span>
+                      </div>
+                      <div class="hops-dropdown-item" data-value="2" role="option">
+                        <div class="item-left">
+                          <span class="hops-num-badge">2</span>
+                          <span class="hops-title">2 Hops</span>
+                        </div>
+                        <span class="item-check">✓</span>
+                      </div>
+                      <div class="hops-dropdown-item selected" data-value="3" role="option" aria-selected="true">
+                        <div class="item-left">
+                          <span class="hops-num-badge">3</span>
+                          <span class="hops-title">3 Hops (Recommended)</span>
+                        </div>
+                        <span class="item-check">✓</span>
+                      </div>
+                      <div class="hops-dropdown-item" data-value="4" role="option">
+                        <div class="item-left">
+                          <span class="hops-num-badge">4</span>
+                          <span class="hops-title">4 Hops (Deep Scan)</span>
+                        </div>
+                        <span class="item-check">✓</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Primary CTA Button -->
+                <button type="submit" class="btn-primary btn-find-route" id="btnSubmitConvert">
+                  <span>Find Best Route</span>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <path d="M4.167 10h11.666M10.833 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Result Section (Reveals Dynamically When Authenticated) -->
+          <div class="result-section-wrapper" id="resultSection">
+            <div class="result-card-main highlight">
+              <!-- Top Badges -->
+              <div class="result-top-badge-row">
+                <span class="badge-best-route">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                  </svg>
+                  BEST ROUTE FOUND
+                </span>
+                <span class="badge-savings-pill" id="resultSavingsBadge">
+                  +€2.13 EUR vs Direct Route
+                </span>
+              </div>
+
+              <!-- Summary Heading -->
+              <div class="result-summary-heading" id="resultSummaryHeading">
+                <div class="input-ref">Converting ₹10,000 INR</div>
+                <div class="output-hero">€108.42 <span>EUR</span></div>
+              </div>
+
+              <!-- Path Node Visualization: [ INR ] ─────→ [ USD ] ─────→ [ EUR ] -->
+              <div class="path-visualizer-container">
+                <div class="path-visualizer-title">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                    <circle cx="4" cy="10" r="3"/>
+                    <circle cx="16" cy="10" r="3"/>
+                    <path d="M7 10h6" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <span>Optimal Graph Route</span>
+                </div>
+                <div class="route-chain-nodes" id="routeChainNodes">
+                  <!-- Rendered dynamically by JS -->
+                </div>
+              </div>
+
+              <!-- Key Metrics Grid -->
+              <div class="result-metrics-grid">
+                <div class="metric-box">
+                  <div class="metric-label">Final Received Amount</div>
+                  <div class="metric-val" id="metricFinalAmount">€108.42</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Total Conversion Fee</div>
+                  <div class="metric-val" id="metricTotalFee">₹35.00</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Estimated Savings</div>
+                  <div class="metric-val green" id="metricSavings">+€2.13</div>
+                </div>
+              </div>
+
+              <!-- Alternative Routes Comparison -->
+              <div class="comparison-section">
+                <div class="comparison-header">
+                  <h4>Compare Routes</h4>
+                  <span>Sorted by highest final yield</span>
+                </div>
+                <div class="routes-list" id="alternativeRoutesList">
+                  <!-- Rendered dynamically by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. How It Works Section
+         ============================================================ -->
+    <section class="how-it-works-section" id="howItWorksSection">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Algorithm Process</span>
+          <h2>How BypassFX Finds a Better Route</h2>
+          <p>Traditional banks charge high markups on direct conversions. BypassFX uses mathematical graph pathfinding to uncover hidden arbitrage paths.</p>
+        </div>
+
+        <div class="steps-grid">
+          <!-- Step 01 -->
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Enter Your Amount</h3>
+            <p>Choose your source and target currency, and specify how much you want to transfer.</p>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Explore Conversion Paths</h3>
+            <p>The application checks all possible multi-hop routes across global currency hubs.</p>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Account for Fees</h3>
+            <p>Each route considers real-time exchange rates, fixed fees, and provider percentage markups.</p>
+          </div>
+
+          <!-- Step 04 -->
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <h3>Find the Best Route</h3>
+            <p>The graph algorithm identifies the highest-yield, lowest-cost conversion path instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         7. Alternating Story Sections (Wise Reference Inspiration)
+         ============================================================ -->
+    <!-- Story 1: Save on Travels -->
+    <section class="story-section alt-bg">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-content">
+            <span class="section-tag">Cross-Border Arbitrage</span>
+            <h2>Save on Your Transfers & Travels Abroad</h2>
+            <p class="story-lead">
+              Moving money between foreign currencies shouldn't cost you an arm and a leg in hidden spreads.
+            </p>
+
+            <ul class="story-feature-list">
+              <li class="story-feature-item">
+                <div class="story-feature-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div class="story-feature-text">
+                  <h4>Get the real mid-market exchange rate</h4>
+                  <p>Pay at the rate you usually check on Google, with zero hidden markup.</p>
+                </div>
+              </li>
+              <li class="story-feature-item">
+                <div class="story-feature-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div class="story-feature-text">
+                  <h4>40+ currencies across 180+ countries</h4>
+                  <p>Our smart multi-hop graph conversions operate globally across all major trade hubs.</p>
+                </div>
+              </li>
+            </ul>
+
+            
+          </div>
+
+          <!-- Visual Container -->
+          <div class="story-visual-container">
+            <div class="story-visual-fallback">
+              <!-- Top Header -->
+              <div class="fallback-header-wrap">
+                <div class="fallback-badge-row">
+                  <span class="fallback-pill">GLOBAL CORRIDORS</span>
+                  <span class="fallback-live-indicator"><span class="pulse-dot"></span> LIVE SCAN</span>
+                </div>
+                <div class="fallback-route-code">USD ➔ EUR ➔ INR</div>
+              </div>
+
+              <!-- Main Comparison & Yield Card -->
+              <div class="fallback-graphic-card">
+                <div class="fallback-card-title">
+                  <span>Corridor Cost & Arbitrage Analysis</span>
+                  <span class="badge-saving-tag">BEST ROUTE</span>
+                </div>
+
+                <div class="fallback-metric-row danger">
+                  <div class="metric-left">
+                    <span class="metric-label">Direct Bank Wire Spread</span>
+                    <span class="metric-sub">Standard SWIFT FX corridor markup</span>
+                  </div>
+                  <div class="metric-right">
+                    <span class="metric-value red">-3.8% Loss</span>
+                  </div>
+                </div>
+
+                <div class="fallback-metric-divider"></div>
+
+                <div class="fallback-metric-row success">
+                  <div class="metric-left">
+                    <span class="metric-label">BypassFX Multi-Hop Route</span>
+                    <span class="metric-sub">USD ➔ EUR ➔ INR via Dijkstra routing</span>
+                  </div>
+                  <div class="metric-right">
+                    <span class="metric-value green">+2.4% Net Gain</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step-by-Step Route Simulation Strip -->
+              <div class="fallback-hops-strip">
+                <div class="hop-chip">
+                  <span class="hop-chip-num">01</span>
+                  <span class="hop-chip-cur">$1,000 USD</span>
+                </div>
+                <div class="hop-arrow">➔</div>
+                <div class="hop-chip highlight">
+                  <span class="hop-chip-num">02</span>
+                  <span class="hop-chip-cur">€925.10 EUR</span>
+                </div>
+                <div class="hop-arrow">➔</div>
+                <div class="hop-chip success">
+                  <span class="hop-chip-num">03</span>
+                  <span class="hop-chip-cur">₹86,850 INR</span>
+                </div>
+              </div>
+
+              <!-- Footer Details -->
+              <div class="fallback-footer-row">
+                <div class="fallback-footer-item">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                  <span>Real-Time Graph Optimization</span>
+                </div>
+                <div class="fallback-footer-stats">
+                  <span>Latency: <strong>&lt; 45ms</strong></span>
+                  <span>Hubs: <strong>USD, EUR, GBP, JPY, INR</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story 2: Make Your Transfer Count -->
+    <section class="story-section">
+      <div class="container">
+        <div class="story-grid reversed">
+          <div class="story-content">
+            <span class="section-tag">Efficiency Engine</span>
+            <h2>Make Every Transfer Count</h2>
+            <p class="story-lead">
+              Save up to 45% when you route international payments through optimized liquidity pairs. Lightning-fast and completely transparent.
+            </p>
+
+            <ul class="story-feature-list">
+              <li class="story-feature-item">
+                <div class="story-feature-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div class="story-feature-text">
+                  <h4>Pay international education costs</h4>
+                  <p>Send university tuition without losing hundreds in bank conversion markups.</p>
+                </div>
+              </li>
+              <li class="story-feature-item">
+                <div class="story-feature-icon">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div class="story-feature-text">
+                  <h4>Support overseas family & medical expenses</h4>
+                  <p>Ensure that maximum funds reach your loved ones with minimal fee erosion.</p>
+                </div>
+              </li>
+            </ul>
+
+            <a href="signup.html" class="btn-dark">Create Free Account</a>
+          </div>
+
+          <!-- Visual Container -->
+          <div class="story-visual-container">
+            <div class="story-visual-fallback">
+              <!-- Top Header -->
+              <div class="fallback-header-wrap">
+                <div class="fallback-badge-row">
+                  <span class="fallback-pill">VERIFIED SAVINGS</span>
+                  <span class="fallback-live-indicator"><span class="pulse-dot"></span> BENCHMARK AUDITED</span>
+                </div>
+                <div class="fallback-route-code">₹80,000 INR ➔ EUR</div>
+              </div>
+
+              <!-- Main Amount & Net Savings Spotlight Card -->
+              <div class="fallback-graphic-card">
+                <div class="fallback-spotlight-top">
+                  <div class="spotlight-from-to">
+                    <span class="spotlight-amount-in">Send ₹80,000 INR</span>
+                    <span class="spotlight-arrow">➔</span>
+                    <span class="spotlight-amount-out">Receive €878.15 EUR</span>
+                  </div>
+                  <div class="spotlight-pill-gain">+€30.85 Extra in Pocket</div>
+                </div>
+
+                <div class="fallback-breakdown-table">
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">BypassFX Optimized Yield</span>
+                    <span class="breakdown-val green">€878.15</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Standard Bank Yield</span>
+                    <span class="breakdown-val muted">€847.30</span>
+                  </div>
+                  <div class="breakdown-row highlight">
+                    <span class="breakdown-label">Total Fee Incurred</span>
+                    <span class="breakdown-val">0.5% (vs 3.5% Bank Spread)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Savings Metrics Bar -->
+              <div class="fallback-metrics-grid">
+                <div class="metric-stat-box">
+                  <span class="stat-num">3.6%</span>
+                  <span class="stat-lbl">Higher Yield</span>
+                </div>
+                <div class="metric-stat-box">
+                  <span class="stat-num">€0.00</span>
+                  <span class="stat-lbl">Hidden Fees</span>
+                </div>
+                <div class="metric-stat-box">
+                  <span class="stat-num">&lt; 1 min</span>
+                  <span class="stat-lbl">Route Discovery</span>
+                </div>
+              </div>
+
+              <!-- Footer Details -->
+              <div class="fallback-footer-row">
+                <div class="fallback-footer-item">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                  </svg>
+                  <span>Instant Multi-Hop Graph Settlement</span>
+                </div>
+                <div class="fallback-footer-stats">
+                  <span>Verified: <strong>100% Mid-Market</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         8. Product Features Grid
+         ============================================================ -->
+    <section class="features-section" id="featuresSection">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Core Capabilities</span>
+          <h2>Engineered for Maximum Capital Efficiency</h2>
+          <p>Everything you need to outsmart predatory currency conversion margins.</p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Feature 1 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3>Live Rates</h3>
+            <p>Get instant mid-market exchange rate data refreshed continuously with zero delay.</p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+            </div>
+            <h3>Multi-Hop Routes</h3>
+            <p>Compare direct conversions against multi-step pathways through high-liquidity currency hubs.</p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <line x1="12" y1="8" x2="12" y2="16"></line>
+                <line x1="8" y1="12" x2="16" y2="12"></line>
+              </svg>
+            </div>
+            <h3>Fee Optimization</h3>
+            <p>Factor in variable percentage commissions and fixed transfer fees across multiple providers.</p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Smart Path Finding</h3>
+            <p>Utilize a modified Dijkstra-style algorithm designed specifically for capital maximization.</p>
+          </div>
+
+          <!-- Feature 5 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+            </div>
+            <h3>Local History</h3>
+            <p>Keep your recent arbitrage calculations saved right in your browser for quick re-execution.</p>
+          </div>
+
+          <!-- Feature 6 -->
+          <div class="feature-card-item">
+            <div class="feature-card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                <path d="M2 12h20"></path>
+              </svg>
+            </div>
+            <h3>Global Hub Network</h3>
+            <p>Connect corridors between North America, Europe, the Asia-Pacific, and the Middle East.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         9. Supported Currencies Showcase (Wise-style Grid)
+         ============================================================ -->
+    <section class="currencies-section" id="currenciesSection">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Global Liquidity</span>
+          <h2>BypassFX Works Across Major Currencies</h2>
+          <p>Click any currency below to calculate arbitrage routes directly in the converter.</p>
+        </div>
+
+        <div class="currencies-search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="currencySearchInput" placeholder="Search currency (e.g. INR, USD, EUR, Yen)…" aria-label="Search supported currencies">
+        </div>
+
+        <div class="currencies-grid-wrapper" id="currenciesGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         10. Conversion History Section (Auth Protected)
+         ============================================================ -->
+    <section class="history-section" id="historySection">
+      <div class="container">
+        <div class="history-card-wrap">
+          <div class="history-header-row">
+            <div>
+              <span class="section-tag" style="margin-bottom: 8px;">Saved Calculations</span>
+              <h3>Recent Arbitrage Lookups</h3>
+            </div>
+            <button type="button" class="btn-clear-history" id="btnClearHistory" style="display: none;">Clear Log</button>
+          </div>
+
+          <div class="history-list-items" id="historyContainer">
+            <!-- Populated by JS: Locked state if logged out, or list if logged in -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       11. Auth Required Modal Popup
+       ============================================================ -->
+  <div class="auth-modal-overlay" id="authRequiredModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="auth-modal-card">
+      <button type="button" class="auth-modal-close" id="btnCloseAuthModal" aria-label="Close Modal">✕</button>
+      <div class="auth-modal-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h3>Sign in to Calculate Routes</h3>
+      <p>Arbitrage graph simulations, liquidity hop pathfinding, and fee savings analysis require an active BypassFX account.</p>
+      <div class="auth-modal-actions">
+        <a href="login.html" class="btn-primary" style="width: 100%; text-align: center;">Log in to Continue</a>
+        <a href="signup.html" class="btn-secondary" style="width: 100%; text-align: center;">Create Free Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       12. Footer
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-link">
+            <img src="assets/logo.svg" alt="BypassFX Logo">
+            <span class="brand-name">BypassFX</span>
+          </a>
+          <p class="footer-desc">
+            BypassFX is an intelligent currency arbitrage and multi-hop route calculator engineered to minimize conversion fees and eliminate hidden bank markups.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            
+            <li><a href="rates.html">Live Rates</a></li>
+            
+            <li><a href="#featuresSection">Fee Optimization</a></li>
+            <li><a href="#currenciesSection">Supported Currencies</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="login.html">Log In</a></li>
+            <li><a href="signup.html">Create Account</a></li>
+            <li><a href="index.html#converterSection">Converter</a></li>
+            
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Trust & Safety</h4>
+          <ul>
+            <li><a href="#">Mid-Market Guarantee</a></li>
+            <li><a href="#">Fee Structure</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 BypassFX Technologies. All rights reserved.</div>
+        <div>Optimal multi-hop currency routing & liquidity intelligence powered by BypassFX Engine.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Back to Top Button -->
+  <button class="back-to-top-btn" id="btnBackToTop" aria-label="Back to top" type="button">
+    <svg class="svgIcon" viewBox="0 0 384 512" aria-hidden="true">
+      <path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"></path>
+    </svg>
+  </button>
+
+  <!-- Scripts -->
+  <script src="js/home.js"></script>
+</body>
+</html>

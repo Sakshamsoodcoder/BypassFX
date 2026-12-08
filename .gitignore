@@ -4,7 +4,10 @@
 
 # Dependencies
 node_modules/
-backend/node_modules/
+CE-1/node_modules/
+CE-2/backend/node_modules/
+FINAL_EVAL/backend/node_modules/
+FINAL_EVAL/frontend/node_modules/
 package-lock.json.bak
 yarn-error.log
 npm-debug.log*
@@ -16,11 +19,14 @@ yarn-debug.log*
 .env.development.local
 .env.test.local
 .env.production.local
-backend/.env
+CE-2/backend/.env
+FINAL_EVAL/backend/.env
+FINAL_EVAL/frontend/.env
 
 # Explicitly track configuration templates & examples
 !.env.example
-!backend/.env.example
+!CE-2/backend/.env.example
+!FINAL_EVAL/backend/.env.example
 
 # Operating System Files & Artifacts
 .DS_Store
@@ -73,7 +79,6 @@ env/
 venv/
 .venv/
 ENV/
-build/
 develop-eggs/
 downloads/
 eggs/
@@ -87,3 +92,4 @@ wheels/
 
 # Essential Data Files Safeguard (Do NOT ignore json-server mock/seed database)
 !db.json
+!CE-1/db.json

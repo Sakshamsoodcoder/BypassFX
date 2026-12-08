@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile · Bypass-FX</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/profile.css">
+</head>
+<body class="profile-page">
+
+<!-- Liquid Glass SVG Distortion Filter -->
+<svg width="0" height="0" class="liquid-glass-svg-defs" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;">
+  <defs>
+    <filter id="glass-distortion" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence 
+        type="fractalNoise" 
+        baseFrequency="0.012 0.012"
+        numOctaves="2" 
+        seed="92" 
+        result="noise" 
+      />
+      <feGaussianBlur 
+        in="noise" 
+        stdDeviation="2" 
+        result="blurred" 
+      />
+      <feDisplacementMap 
+        in="SourceGraphic" 
+        in2="blurred" 
+        scale="45"
+        xChannelSelector="R" 
+        yChannelSelector="G" 
+      />
+    </filter>
+  </defs>
+</svg>
+
+<!-- Navigation Bar -->
+<header class="navbar-wrapper">
+  <div class="container navbar">
+    <a href="index.html" class="brand-link" id="navBrandLogo">
+      <img src="assets/logo.svg" alt="BypassFX Logo">
+      <span class="brand-name">BypassFX</span>
+    </a>
+
+    <nav class="nav-center">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="rates.html" class="nav-link">Live Rates</a>
+      <a href="index.html#currenciesSection" class="nav-link">Currencies</a>
+      <a href="profile.html" class="nav-link profile-active">Profile</a>
+    </nav>
+
+    <!-- User badge — populated by JS -->
+    <div class="nav-right" id="navRightContainer"></div>
+
+    <button class="menu-toggle" id="menuToggleBtn" aria-label="Toggle Navigation Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-nav" id="mobileNavDrawer">
+    <a href="index.html">Home</a>
+    <a href="rates.html">Live Rates</a>
+    <a href="index.html#currenciesSection">Currencies</a>
+    <a href="profile.html">Profile</a>
+    <div class="mobile-nav-auth" id="mobileNavAuthContainer"></div>
+  </div>
+</header>
+
+<main class="profile-container">
+
+  <!-- Hero Section -->
+  <section class="profile-hero">
+    <div class="hero-left">
+      <div class="avatar-ring">
+        <div class="avatar" id="userAvatar">?</div>
+      </div>
+      <div class="hero-info">
+        <h1 id="userName">Loading…</h1>
+        <p class="role">Currency Explorer • Verified Account</p>
+        <p class="joined">Member since <span id="userJoined">—</span></p>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-outline-light">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        Edit Profile
+      </button>
+      <a href="rates.html" class="btn-glow-green">Explore Live Rates</a>
+    </div>
+  </section>
+
+  <!-- Stats Row -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">TOTAL CONVERSIONS</div>
+      <div class="stat-value" id="totalConversions">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">BEST SINGLE SAVINGS</div>
+      <div class="stat-value text-green" id="bestSavings">₹0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">FAVORITE CURRENCY</div>
+      <div class="stat-value"><span style="font-size:16px;">🇺🇸</span> USD</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">ROUTES EXPLORED</div>
+      <div class="stat-value" id="routesExplored">0</div>
+    </div>
+  </section>
+
+  <!-- Info Grid -->
+  <section class="content-grid">
+    
+    <!-- Left: Account Info -->
+    <div class="info-card">
+      <h2>Account Information</h2>
+      <div class="info-list">
+        <div class="info-row">
+          <span class="info-key">Full Name</span>
+          <span class="info-val font-bold" id="infoName">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Email Address</span>
+          <span class="info-val font-bold" id="infoEmail">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Account Tier</span>
+          <span class="info-val font-bold">Pro Arbitrage Member</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Default Base Currency</span>
+          <span class="info-val font-bold">INR (Indian Rupee)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Data Privacy</span>
+          <span class="info-val text-green font-bold">Encrypted LocalStorage</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Recent Activity -->
+    <div class="info-card">
+      <div class="card-header">
+        <h2>Recent Activity</h2>
+        <a href="rates.html" class="link-green">View Live Rates →</a>
+      </div>
+      <div class="recent-activity-box">
+        <a href="rates.html" class="btn-outline-full">Explore Currency Markets</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Actions -->
+  <section class="bottom-actions">
+    <div class="bottom-left">
+      <a href="rates.html" class="btn-solid-green">
+        Explore Live Rates
+      </a>
+      <a href="index.html#currenciesSection" class="btn-outline-gray">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        View Currencies
+      </a>
+    </div>
+    <button class="Btn" id="btnLogoutProfile" type="button" aria-label="Log Out">
+      <div class="sign"><svg viewBox="0 0 512 512"><path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"></path></svg></div>
+      <div class="text">Logout</div>
+    </button>
+  </section>
+
+</main>
+
+<!-- Footer (matches index.html footer) -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand-link">
+          <img src="assets/logo.svg" alt="BypassFX Logo">
+          <span class="brand-name">BypassFX</span>
+        </a>
+        <p class="footer-desc">
+          BypassFX is an intelligent currency arbitrage and multi-hop route calculator engineered to minimize conversion fees and eliminate hidden bank markups.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="rates.html">Live Rates</a></li>
+          <li><a href="index.html#featuresSection">Fee Optimization</a></li>
+          <li><a href="index.html#currenciesSection">Supported Currencies</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="profile.html">Profile</a></li>
+          <li><a href="login.html">Log In</a></li>
+          <li><a href="signup.html">Create Account</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Trust & Safety</h4>
+        <ul>
+          <li><a href="#">Mid-Market Guarantee</a></li>
+          <li><a href="#">Fee Structure</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>&copy; 2026 BypassFX Technologies. All rights reserved.</div>
+      <div>Optimal multi-hop currency routing & liquidity intelligence powered by BypassFX Engine.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const rawSession = localStorage.getItem('bypassfx_session') || sessionStorage.getItem('bypassfx_session');
+    
+    if (!rawSession) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    try {
+      const session = JSON.parse(rawSession);
+      
+      const name = session.name || 'Member';
+      const email = session.email || '—';
+      
+      // Get Initials (e.g. Saksham Sood -> SS)
+      const nameParts = name.split(' ');
+      const initial = nameParts.length > 1 
+        ? nameParts[0].charAt(0).toUpperCase() + nameParts[nameParts.length - 1].charAt(0).toUpperCase()
+        : nameParts[0].charAt(0).toUpperCase();
+      
+      let joined = '—';
+      if (session.createdAt) {
+        const d = new Date(session.createdAt);
+        joined = d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      }
+
+      document.getElementById('userName').textContent = name;
+      document.getElementById('infoName').textContent = name;
+      document.getElementById('infoEmail').textContent = email;
+      document.getElementById('userAvatar').textContent = initial;
+      document.getElementById('userJoined').textContent = joined;
+
+      // Navbar — show user badge instead of login/signup
+      const escapeHtml = (str) => String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      const firstName = name.split(' ')[0];
+
+      const navRight = document.getElementById('navRightContainer');
+      if (navRight) {
+        navRight.innerHTML = '';
+      }
+
+      const mobileAuth = document.getElementById('mobileNavAuthContainer');
+      if (mobileAuth) {
+        mobileAuth.innerHTML = '';
+      }
+
+      // Stats
+      const rawHistory = localStorage.getItem('bypassfx_history');
+      if (rawHistory) {
+        const historyList = JSON.parse(rawHistory);
+        const myHistory = historyList.filter(item => !item.userId || item.userId === session.id);
+        
+        document.getElementById('totalConversions').textContent = myHistory.length;
+        document.getElementById('routesExplored').textContent = myHistory.length;
+        
+        if (myHistory.length > 0) {
+          const maxSavings = Math.max(...myHistory.map(item => item.savings || 0));
+          document.getElementById('bestSavings').textContent = `₹${maxSavings.toFixed(2)}`;
+        }
+      }
+
+    } catch (e) {
+      console.error('Session error', e);
+    }
+
+    // Logout handler
+    function doLogout() {
+      localStorage.removeItem('bypassfx_session');
+      sessionStorage.removeItem('bypassfx_session');
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('btnLogoutProfile').addEventListener('click', doLogout);
+
+    // Mobile Menu Toggle
+    const menuBtn = document.getElementById('menuToggleBtn');
+    const mobileNav = document.getElementById('mobileNavDrawer');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => mobileNav.classList.toggle('open'));
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => mobileNav.classList.remove('open'));
+      });
+    }
+
+    // Back to Top Button
+    const topBtn = document.getElementById('btnBackToTop');
+    if (topBtn) {
+      const toggleTopBtn = () => {
+        if (window.scrollY > 350) {
+          topBtn.classList.add('visible');
+        } else {
+          topBtn.classList.remove('visible');
+        }
+      };
+      window.addEventListener('scroll', toggleTopBtn, { passive: true });
+      toggleTopBtn();
+      topBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  });
+</script>
+
+  <!-- Floating Back to Top Button -->
+  <button class="back-to-top-btn" id="btnBackToTop" aria-label="Back to top" type="button">
+    <svg class="svgIcon" viewBox="0 0 384 512" aria-hidden="true">
+      <path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"></path>
+    </svg>
+  </button>
+</body>
+</html>

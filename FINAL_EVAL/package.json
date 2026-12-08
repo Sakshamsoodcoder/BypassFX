@@ -1,0 +1,14 @@
+{
+  "name": "bypass-fx-final-eval",
+  "version": "3.0.0",
+  "description": "BypassFX — Final Evaluation (React Frontend + Express/MongoDB Backend)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "install:backend": "npm --prefix backend install",
+    "install:frontend": "npm --prefix frontend install"
+  },
+  "dependencies": {}
+}
