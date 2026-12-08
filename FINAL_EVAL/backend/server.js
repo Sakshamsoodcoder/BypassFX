@@ -135,6 +135,13 @@ app.use('/api', (req, res) => {
   res.status(404).json({ success: false, message: `API route ${req.method} ${req.url} not found.` });
 });
 
+// ─── SPA Fallback ────────────────────────────────────────────────────────────
+// React Router handles /rates, /profile, … on the client: serve index.html for any other GET
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  res.sendFile(path.join(__dirname, '../frontend/dist/index.html'), (err) => err && next());
+});
+
 // ─── Global Error Handler ─────────────────────────────────────────────────────
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
