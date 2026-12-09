@@ -151,7 +151,7 @@ export default function useConverter() {
       const timestamp = Date.now();
       setView({ fromCur: f, toCur: t, amount: amt, maxHops: hops, result, timestamp, isRestored: false, scroll: true });
 
-      // Persist to MongoDB history (CE-2 always records maxHops: 3)
+      // Persist to MongoDB history
       if (api.isLoggedIn()) {
         api.history.save({
           from: f,
@@ -165,7 +165,7 @@ export default function useConverter() {
           isOptimal: result.savings > 0,
           hops: result.best.hops,
           legs: result.best.legs,
-          maxHops: 3
+          maxHops: hops
         }).then(loadHistory).catch((err) => console.error('History save to API error:', err));
       }
 
