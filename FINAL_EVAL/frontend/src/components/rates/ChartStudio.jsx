@@ -249,7 +249,7 @@ export default function ChartStudio({ engine }) {
   const rate = s.currentRate;
   const dayOpen = s.dayOpenRate || rate;
   const delta = rate - dayOpen;
-  const deltaPct = ((delta / dayOpen) * 100).toFixed(2);
+  const deltaPct = dayOpen > 0 ? ((delta / dayOpen) * 100).toFixed(2) : '0.00';
   const sign = delta >= 0 ? '+' : '';
   const isUp = delta >= 0;
 

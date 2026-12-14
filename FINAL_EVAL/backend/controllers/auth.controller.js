@@ -137,44 +137,115 @@ const googleAuth = async (req, res) => {
   }
 
   try {
-    const { credential, idToken, email: rawEmail, name: rawName, googleId: rawGoogleId, avatar: rawAvatar } = req.body;
-    let email = rawEmail;
-    let name = rawName;
-    let googleId = rawGoogleId;
-    let avatar = rawAvatar || '';
+    const { credential, idToken, accessToken } = req.body;
+    let email;
+    let name;
+    let googleId;
+    let avatar = '';
 
-    // If an ID token / credential was passed from Google Identity Services
+    // Verify Google identity server-side via ID token or OAuth2 access token
     if (credential || idToken) {
       const token = credential || idToken;
+      let verifyRes;
       try {
-        const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
-        if (verifyRes.ok) {
-          const payload = await verifyRes.json();
-          if (process.env.GOOGLE_CLIENT_ID && payload.aud !== process.env.GOOGLE_CLIENT_ID) {
-            console.warn(`Google token aud mismatch: ${payload.aud} vs ${process.env.GOOGLE_CLIENT_ID}`);
-          }
-          email = payload.email;
-          name = payload.name || payload.given_name || (email ? email.split('@')[0] : 'Google User');
-          googleId = payload.sub;
-          avatar = payload.picture || '';
-        } else {
-          console.warn('Google tokeninfo returned status:', verifyRes.status);
-          if (!email) {
-            return res.status(401).json({
-              success: false,
-              message: 'Invalid Google credential token.'
-            });
-          }
-        }
+        verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
       } catch (fetchErr) {
         console.warn('Google token verification fetch notice:', fetchErr.message);
-        if (!email) {
-          return res.status(500).json({
+        return res.status(502).json({
+          success: false,
+          message: 'Unable to reach Google verification service.'
+        });
+      }
+
+      if (!verifyRes.ok) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid Google credential token.'
+        });
+      }
+
+      const payload = await verifyRes.json();
+      if (process.env.GOOGLE_CLIENT_ID && payload.aud !== process.env.GOOGLE_CLIENT_ID) {
+        return res.status(401).json({
+          success: false,
+          message: 'Google token audience mismatch.'
+        });
+      }
+      if (payload.email_verified === false || payload.email_verified === 'false') {
+        return res.status(401).json({
+          success: false,
+          message: 'Google account email is not verified.'
+        });
+      }
+
+      email = payload.email;
+      name = payload.name || payload.given_name || (email ? email.split('@')[0] : 'Google User');
+      googleId = payload.sub;
+      avatar = payload.picture || '';
+    } else if (accessToken) {
+      let infoRes;
+      try {
+        infoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+      } catch (fetchErr) {
+        console.warn('Google userinfo verification fetch notice:', fetchErr.message);
+        return res.status(502).json({
+          success: false,
+          message: 'Unable to reach Google verification service.'
+        });
+      }
+
+      if (!infoRes.ok) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid or expired Google access token.'
+        });
+      }
+
+      if (process.env.GOOGLE_CLIENT_ID) {
+        try {
+          const tokenInfoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
+          if (!tokenInfoRes.ok) {
+            return res.status(401).json({
+              success: false,
+              message: 'Invalid Google access token.'
+            });
+          }
+          const tokenInfo = await tokenInfoRes.json();
+          const aud = tokenInfo.aud || tokenInfo.azp;
+          if (aud && aud !== process.env.GOOGLE_CLIENT_ID) {
+            return res.status(401).json({
+              success: false,
+              message: 'Google token audience mismatch.'
+            });
+          }
+        } catch (fetchErr) {
+          console.warn('Google access_token check notice:', fetchErr.message);
+          return res.status(502).json({
             success: false,
-            message: 'Unable to reach Google verification service.'
+            message: 'Unable to verify Google access token.'
           });
         }
       }
+
+      const profile = await infoRes.json();
+      if (profile.email_verified === false) {
+        return res.status(401).json({
+          success: false,
+          message: 'Google account email is not verified.'
+        });
+      }
+
+      email = profile.email;
+      name = profile.name || profile.given_name || (email ? email.split('@')[0] : 'Google User');
+      googleId = profile.sub;
+      avatar = profile.picture || '';
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: 'Google credential or access token is required.'
+      });
     }
 
     if (!email) {
@@ -227,8 +298,15 @@ const googleAuth = async (req, res) => {
 };
 
 // ─── POST /api/auth/forgot-password ──────────────────────────────────────────
-// Step 1: verify email exists and return a short-lived reset token
+// Step 1: verify email exists and return a short-lived reset token (demo flow)
 const forgotPassword = async (req, res) => {
+  if (!isDBConnected()) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is not connected. Please make sure MongoDB is running.'
+    });
+  }
+
   try {
     const { email } = req.body;
 
@@ -261,6 +339,13 @@ const forgotPassword = async (req, res) => {
 // ─── POST /api/auth/reset-password ───────────────────────────────────────────
 // Step 2: verify token + set new password
 const resetPassword = async (req, res) => {
+  if (!isDBConnected()) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database is not connected. Please make sure MongoDB is running.'
+    });
+  }
+
   try {
     const { email, resetToken, newPassword } = req.body;
 

@@ -1,5 +1,5 @@
 /**
- * BypassFX — Express Server (Phase 2 Entry Point)
+ * BypassFX — Express Server (Phase 2 / Final Eval Entry Point)
  *
  * Start (dev):  npm run dev   (uses nodemon)
  * Start (prod): npm start
@@ -19,6 +19,12 @@ const { publicApiLimiter } = require('./middleware/rateLimiter');
 const authRoutes    = require('./routes/auth.routes');
 const userRoutes    = require('./routes/user.routes');
 const historyRoutes = require('./routes/history.routes');
+
+// ─── Validate Required Environment ────────────────────────────────────────────
+if (process.env.NODE_ENV !== 'test' && !process.env.JWT_SECRET) {
+  console.error('❌ JWT_SECRET is not set in environment variables.');
+  process.exit(1);
+}
 
 // ─── Connect to MongoDB ───────────────────────────────────────────────────────
 if (require.main === module) {
@@ -79,6 +85,7 @@ app.use(helmet({
       ],
       connectSrc: [
         "'self'",
+        "https://api.frankfurter.dev",
         "https://api.frankfurter.app",
         "https://api.ipify.org",
         "https://accounts.google.com",

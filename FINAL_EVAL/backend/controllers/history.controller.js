@@ -3,6 +3,7 @@
  * Handles: list, save, delete-one, clear-all
  */
 
+const mongoose   = require('mongoose');
 const Conversion = require('../models/Conversion.model');
 
 // ─── GET /api/history ─────────────────────────────────────────────────────────
@@ -81,6 +82,10 @@ const saveConversion = async (req, res) => {
 // ─── DELETE /api/history/:id ──────────────────────────────────────────────────
 const deleteConversion = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid conversion ID.' });
+    }
+
     const conversion = await Conversion.findOne({
       _id:  req.params.id,
       user: req.user._id       // Ownership check — users can only delete their own

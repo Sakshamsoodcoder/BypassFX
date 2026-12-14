@@ -4,9 +4,14 @@ function FooterLink({ item }) {
   return item.href ? <a href={item.href}>{item.label}</a> : <Link to={item.to}>{item.label}</Link>;
 }
 
-const TRUST_LINKS = ['Mid-Market Guarantee', 'Fee Structure', 'Privacy Policy', 'Terms of Service'];
+const TRUST_LINKS = [
+  { label: 'Mid-Market Guarantee', to: '/rates' },
+  { label: 'Fee Structure', to: '/#featuresSection' },
+  { label: 'Privacy Policy', to: '/signup' },
+  { label: 'Terms of Service', to: '/signup' }
+];
 
-/** Shared footer; each CE-2 page lists slightly different Product / Account links. */
+/** Shared footer; each page lists its Product / Account links. */
 export default function Footer({ productLinks, accountLinks }) {
   return (
     <footer className="footer">
@@ -36,7 +41,9 @@ export default function Footer({ productLinks, accountLinks }) {
           <div className="footer-col">
             <h4>Trust & Safety</h4>
             <ul>
-              {TRUST_LINKS.map((label) => <li key={label}><a href="#">{label}</a></li>)}
+              {TRUST_LINKS.map((item) => (
+                <li key={item.label}><Link to={item.to}>{item.label}</Link></li>
+              ))}
             </ul>
           </div>
         </div>

@@ -1,16 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-/** "Please login to use BYPASSFX" gate shown when a guest submits the converter (CE-2 showAuthRequiredModal). */
+/** "Please login to use BYPASSFX" gate shown when a guest submits the converter. */
 export default function AuthRequiredModal({ open, onClose }) {
-  // CE-2 creates the modal on first use and then only toggles `.active`
-  const [mounted, setMounted] = useState(false);
-  if (open && !mounted) setMounted(true);
+  const [mounted, setMounted] = useState(open);
+
+  useEffect(() => {
+    if (open) setMounted(true);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!mounted && !open) return null;
-  const active = open;
 
   return (
-    <div id="bypassAuthModal" className={`bypass-modal-backdrop${active ? ' active' : ''}`}
+    <div id="bypassAuthModal" className={`bypass-modal-backdrop${open ? ' active' : ''}`}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="bypass-modal-card" role="dialog" aria-labelledby="authModalTitle" aria-modal="true">
         <div className="bypass-modal-icon lock">

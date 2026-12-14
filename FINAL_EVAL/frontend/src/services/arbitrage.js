@@ -1,6 +1,5 @@
 /**
  * BypassFX — Graph Arbitrage Engine & Multi-Hop Pathfinding
- * Ported unchanged from CE-2 js/home.js.
  */
 import { HUB_CURRENCIES, PROVIDERS, USD_BASELINE_RATES } from '../data/currencies';
 import { fetchExchangeRates, getPairRate } from './rates';
@@ -34,14 +33,14 @@ export async function findBestArbitrageRoute(fromCur, toCur, amount, maxHops = 3
   }
 
   const candidatePaths = [...directRoutes];
+  const optProvider = PROVIDERS[0];
 
   // 2-Hop Routes: fromCur -> Hub -> toCur
   for (const hub of relevantHubs) {
     const rateLeg1 = getPairRate(fromCur, hub, fromRates);
     if (!rateLeg1 || rateLeg1 <= 0) continue;
 
-    const p1 = PROVIDERS[0]; // Wise optimal
-    const fee1Source = amount * p1.feePercent;
+    const fee1Source = amount * optProvider.feePercent;
     const net1Source = amount - fee1Source;
     const amountAtHub = net1Source * rateLeg1;
 
@@ -49,8 +48,9 @@ export async function findBestArbitrageRoute(fromCur, toCur, amount, maxHops = 3
     if (hubRates) hubRatesMap[hub] = hubRates;
 
     const rateLeg2 = hubRates ? getPairRate(hub, toCur, hubRates) : getPairRate(hub, toCur);
-    const p2 = PROVIDERS[0];
-    const fee2Hub  = amountAtHub * p2.feePercent;
+    if (!rateLeg2 || rateLeg2 <= 0) continue;
+
+    const fee2Hub  = amountAtHub * optProvider.feePercent;
     const net2Hub  = amountAtHub - fee2Hub;
     const finalAmount = net2Hub * rateLeg2;
     const fee2InSource = fee2Hub / rateLeg1;
@@ -59,8 +59,8 @@ export async function findBestArbitrageRoute(fromCur, toCur, amount, maxHops = 3
     candidatePaths.push({
       hops: [fromCur, hub, toCur],
       legs: [
-        { from: fromCur, to: hub, rate: rateLeg1, provider: p1.name, feePercent: p1.feePercent, feeSourceAmount: fee1Source, inputAmount: amount, outputAmount: amountAtHub },
-        { from: hub, to: toCur, rate: rateLeg2, provider: p2.name, feePercent: p2.feePercent, feeSourceAmount: fee2InSource, inputAmount: amountAtHub, outputAmount: finalAmount }
+        { from: fromCur, to: hub, rate: rateLeg1, provider: optProvider.name, feePercent: optProvider.feePercent, feeSourceAmount: fee1Source, inputAmount: amount, outputAmount: amountAtHub },
+        { from: hub, to: toCur, rate: rateLeg2, provider: optProvider.name, feePercent: optProvider.feePercent, feeSourceAmount: fee2InSource, inputAmount: amountAtHub, outputAmount: finalAmount }
       ],
       finalAmount, totalFeeSource, isDirect: false, providerSummary: 'Wise Multi-Hop'
     });
@@ -73,30 +73,35 @@ export async function findBestArbitrageRoute(fromCur, toCur, amount, maxHops = 3
       if (h1 === fromCur || h1 === toCur || h2 === fromCur || h2 === toCur) continue;
 
       const rate1 = getPairRate(fromCur, h1, fromRates);
-      const fee1  = amount * 0.0045;
+      if (!rate1 || rate1 <= 0) continue;
+      const fee1  = amount * optProvider.feePercent;
       const amtH1 = (amount - fee1) * rate1;
 
       const h1Rates = hubRatesMap[h1] || await fetchExchangeRates(h1).catch(() => null);
       if (h1Rates) hubRatesMap[h1] = h1Rates;
 
       const rate2 = h1Rates ? getPairRate(h1, h2, h1Rates) : getPairRate(h1, h2);
-      const fee2  = amtH1 * 0.0045;
+      if (!rate2 || rate2 <= 0) continue;
+      const fee2  = amtH1 * optProvider.feePercent;
       const amtH2 = (amtH1 - fee2) * rate2;
 
       const h2Rates = hubRatesMap[h2] || await fetchExchangeRates(h2).catch(() => null);
       if (h2Rates) hubRatesMap[h2] = h2Rates;
 
       const rate3    = h2Rates ? getPairRate(h2, toCur, h2Rates) : getPairRate(h2, toCur);
-      const fee3     = amtH2 * 0.0045;
+      if (!rate3 || rate3 <= 0) continue;
+      const fee3     = amtH2 * optProvider.feePercent;
       const finalAmt = (amtH2 - fee3) * rate3;
-      const totalFeeSource = fee1 + (fee2 / rate1) + (fee3 / (rate1 * rate2));
+      const fee2Source = fee2 / rate1;
+      const fee3Source = fee3 / (rate1 * rate2);
+      const totalFeeSource = fee1 + fee2Source + fee3Source;
 
       candidatePaths.push({
         hops: [fromCur, h1, h2, toCur],
         legs: [
-          { from: fromCur, to: h1, rate: rate1, provider: 'Wise', inputAmount: amount, outputAmount: amtH1 },
-          { from: h1, to: h2, rate: rate2, provider: 'Wise', inputAmount: amtH1, outputAmount: amtH2 },
-          { from: h2, to: toCur, rate: rate3, provider: 'Wise', inputAmount: amtH2, outputAmount: finalAmt }
+          { from: fromCur, to: h1, rate: rate1, provider: optProvider.name, feePercent: optProvider.feePercent, feeSourceAmount: fee1, inputAmount: amount, outputAmount: amtH1 },
+          { from: h1, to: h2, rate: rate2, provider: optProvider.name, feePercent: optProvider.feePercent, feeSourceAmount: fee2Source, inputAmount: amtH1, outputAmount: amtH2 },
+          { from: h2, to: toCur, rate: rate3, provider: optProvider.name, feePercent: optProvider.feePercent, feeSourceAmount: fee3Source, inputAmount: amtH2, outputAmount: finalAmt }
         ],
         finalAmount: finalAmt, totalFeeSource, isDirect: false, providerSummary: 'Wise 3-Hop Arbitrage'
       });

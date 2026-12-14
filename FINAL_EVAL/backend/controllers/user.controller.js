@@ -52,11 +52,22 @@ const updateMe = async (req, res) => {
       });
     }
 
+    if (Object.keys(allowed).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Provide at least one field (name or email) to update.'
+      });
+    }
+
     const updated = await User.findByIdAndUpdate(
       req.user._id,
       allowed,
       { new: true, runValidators: true }
     );
+
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
 
     res.status(200).json({ success: true, user: updated.toPublicJSON() });
   } catch (err) {

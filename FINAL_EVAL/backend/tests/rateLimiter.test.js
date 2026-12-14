@@ -501,3 +501,39 @@ test('/api/health is never rate limited', async () => {
     assert.equal(res.status, 200, `Health check #${i + 1} must never be rate-limited`);
   }
 });
+
+
+test('POST /api/auth/google rejects raw email payload without a Google token (400)', async () => {
+  const res = await request('/api/auth/google', {
+    method: 'POST',
+    headers: { 'X-Forwarded-For': '198.51.100.240' },
+    body: { email: 'alice@example.test', name: 'Spoofed', googleId: 'fake-id' }
+  });
+  assert.equal(res.status, 400);
+  assert.equal(res.body.success, false);
+});
+
+test('DELETE /api/history/:id rejects malformed ObjectId (400) and PATCH /api/user/me rejects empty body (400)', async () => {
+  const bobToken = jwt.sign({ id: 'user-bob-2' }, process.env.JWT_SECRET, { expiresIn: '1h' });
+
+  const delRes = await request('/api/history/not-a-valid-object-id', {
+    method: 'DELETE',
+    headers: {
+      'X-Forwarded-For': '198.51.100.241',
+      Authorization: `Bearer ${bobToken}`
+    }
+  });
+  assert.equal(delRes.status, 400);
+  assert.equal(delRes.body.success, false);
+
+  const patchRes = await request('/api/user/me', {
+    method: 'PATCH',
+    headers: {
+      'X-Forwarded-For': '198.51.100.241',
+      Authorization: `Bearer ${bobToken}`
+    },
+    body: {}
+  });
+  assert.equal(patchRes.status, 400);
+  assert.equal(patchRes.body.success, false);
+});

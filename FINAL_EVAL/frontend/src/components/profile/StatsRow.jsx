@@ -30,7 +30,7 @@ export default function StatsRow({ items, loadedHistory, loaded }) {
         </div>
         <div className="stat-label">TOTAL SAVED</div>
         <div className="stat-value text-green" id="bestSavings">{totalSavedLabel(items)}</div>
-        <div className="stat-sub">vs bank rate</div>
+        <div className="stat-sub">vs direct rate</div>
       </div>
       <div className="stat-card">
         <div className="stat-icon-wrap" style={{ '--ic': '#60A5FA' }}>
@@ -64,8 +64,8 @@ export default function StatsRow({ items, loadedHistory, loaded }) {
         </div>
         <div className="stat-label">ACTIVE STREAK</div>
         <div className="stat-value" id="streakDays">
-          {loaded ? streak : '0\n'}
-          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-secondary)' }}>{loaded ? ' days' : 'days'}</span>
+          {loaded ? streak : 0}
+          <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--text-secondary)' }}> days</span>
         </div>
         <div className="stat-sub" id="streakSub">{loaded ? streakSub : 'Keep converting!'}</div>
       </div>

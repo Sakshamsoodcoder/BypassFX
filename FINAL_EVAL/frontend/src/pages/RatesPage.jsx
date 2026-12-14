@@ -48,7 +48,6 @@ export default function RatesPage() {
       </main>
       <Footer
         productLinks={[
-          { to: '/#featuresSection', label: 'Fee Optimization' },
           { to: '/rates', label: 'Live Rates & Analytics' },
           { to: '/#howItWorksSection', label: 'Pathfinding Graph' },
           { to: '/#featuresSection', label: 'Fee Optimization' },

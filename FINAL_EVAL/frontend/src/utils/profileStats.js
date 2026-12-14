@@ -1,7 +1,7 @@
 /**
  * Profile page helpers, ported from CE-2 profile.html's inline script.
- * Known CE-2 quirks are kept on purpose (see notes below).
  */
+import { getCurrencyMeta } from '../data/currencies';
 
 // Baseline USD rates used to seed the profile ticker before the live fetch
 export const PROFILE_BASE_RATES = {
@@ -37,7 +37,9 @@ export const ISO_MAP = {
 };
 
 export function initialsOf(name, upper = true) {
-  const parts = name.trim().split(' ');
+  const trimmed = (name || '').trim();
+  if (!trimmed) return '?';
+  const parts = trimmed.split(/\s+/);
   const raw = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0][0];
   return upper ? raw.toUpperCase() : raw;
 }
@@ -69,10 +71,13 @@ export function topCorridor(history) {
   return Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || '—';
 }
 
-/** CE-2 shows the summed savings with a ₹ prefix whatever the currencies were (kept as-is). */
 export function totalSavedLabel(history) {
-  const total = history.reduce((sum, i) => sum + (i.savings || 0), 0);
-  return total > 0 ? `+₹${total.toFixed(0)}` : '₹0';
+  const savedItems = history.filter((i) => (i.savings || 0) > 0);
+  const total = savedItems.reduce((sum, i) => sum + (i.savings || 0), 0);
+  if (total <= 0) return '₹0';
+  const targetCodes = new Set(savedItems.map((i) => i.to).filter(Boolean));
+  const symbol = targetCodes.size === 1 ? getCurrencyMeta([...targetCodes][0]).symbol : '₹';
+  return `+${symbol}${total.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 }
 
 export const ACHIEVEMENTS = [
@@ -80,8 +85,13 @@ export const ACHIEVEMENTS = [
   { id: 'five', icon: '✋', title: 'High Five', desc: 'Complete 5 conversions', check: (h) => h.length >= 5 },
   { id: 'tenx', icon: '🔟', title: 'Power Trader', desc: 'Complete 10 conversions', check: (h) => h.length >= 10 },
   { id: 'saver', icon: '💰', title: 'Smart Saver', desc: 'Save money on any conversion', check: (h) => h.some((i) => (i.savings || 0) > 0) },
-  // CE-2 splits on '➔' while saved routes use '→', so this badge never unlocks (kept as-is)
-  { id: 'multi', icon: '🔀', title: 'Route Master', desc: 'Use a multi-hop route (3+ currencies)', check: (h) => h.some((i) => (i.route || '').split('➔').length >= 3) },
+  {
+    id: 'multi',
+    icon: '🔀',
+    title: 'Route Master',
+    desc: 'Use a multi-hop route (3+ currencies)',
+    check: (h) => h.some((i) => (Array.isArray(i.hops) && i.hops.length >= 3) || (i.route || '').split(/\s*(?:→|➔|->)\s*/).filter(Boolean).length >= 3)
+  },
   { id: 'global', icon: '🌍', title: 'Globe Trotter', desc: 'Convert between 5+ different currencies', check: (h) => new Set([...h.map((i) => i.from), ...h.map((i) => i.to)]).size >= 5 },
   { id: 'streak', icon: '🔥', title: 'Week Streak', desc: 'Convert on 7 consecutive days', check: (h) => computeStreak(h) >= 7 }
 ];
@@ -136,7 +146,7 @@ export function buildCurrencyBars(history) {
 export function tickerValues(rates) {
   const B = PROFILE_BASE_RATES;
   return {
-    't-usdinr': 1 / rates.INR ? (rates.INR || B.INR).toFixed(2) : B.INR.toFixed(2),
+    't-usdinr': rates.INR ? rates.INR.toFixed(2) : B.INR.toFixed(2),
     't-eurusd': rates.EUR ? (1 / rates.EUR).toFixed(4) : (1 / B.EUR).toFixed(4),
     't-gbpusd': rates.GBP ? (1 / rates.GBP).toFixed(4) : (1 / B.GBP).toFixed(4),
     't-usdjpy': (rates.JPY || B.JPY).toFixed(2),

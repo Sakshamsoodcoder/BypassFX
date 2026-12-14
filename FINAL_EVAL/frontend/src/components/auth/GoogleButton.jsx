@@ -24,7 +24,7 @@ async function getGoogleClientId() {
 
 /**
  * "Continue with Google" — Google Identity Services token client with the
- * account chooser, then POST /api/auth/google (CE-2 auth.js setupGoogleAuth).
+ * account chooser, then POST /api/auth/google for server-side token verification.
  */
 export default function GoogleButton({ setBanner }) {
   const navigate = useNavigate();
@@ -68,22 +68,9 @@ export default function GoogleButton({ setBanner }) {
           setBanner({ message: 'Authenticating with Google…', type: 'success' });
 
           try {
-            const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-              headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
-            });
-            if (!res.ok) throw new Error('Failed to fetch Google profile information.');
-
-            const profile = await res.json();
-            if (!profile.email) throw new Error('No email returned from Google account.');
-
-            await auth.googleLogin({
-              email: profile.email,
-              name: profile.name || profile.given_name || profile.email.split('@')[0],
-              googleId: profile.sub,
-              avatar: profile.picture || ''
-            }, true);
-
-            setBanner({ message: 'Signed in as ' + profile.email + '! Redirecting…', type: 'success' });
+            const res = await auth.googleLogin({ accessToken: tokenResponse.access_token }, true);
+            const signedInEmail = res?.user?.email || 'your Google account';
+            setBanner({ message: `Signed in as ${signedInEmail}! Redirecting…`, type: 'success' });
             setTimeout(() => navigate('/'), 400);
           } catch (err) {
             console.error('Google login processing error:', err);

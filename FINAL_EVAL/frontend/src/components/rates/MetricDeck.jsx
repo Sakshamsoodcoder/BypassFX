@@ -8,9 +8,9 @@ export default function MetricDeck({ state: s }) {
   const rate = s.currentRate;
   const dayOpen = s.dayOpenRate || rate;
   const delta = rate - dayOpen;
-  const deltaPct = ((delta / dayOpen) * 100).toFixed(2);
+  const deltaPct = dayOpen > 0 ? ((delta / dayOpen) * 100).toFixed(2) : '0.00';
   const isUp = delta >= 0;
-  const volatility = (((s.sessionHigh - s.sessionLow) / rate) * 100).toFixed(2);
+  const volatility = rate > 0 ? (((s.sessionHigh - s.sessionLow) / rate) * 100).toFixed(2) : '0.00';
 
   return (
     <section className="metric-deck-grid" id="metricDeckGrid">
