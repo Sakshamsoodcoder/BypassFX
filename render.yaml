@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bypassfx-api
+    runtime: node
+    rootDir: FINAL_EVAL/backend
+    healthCheckPath: /api/health
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false          # Paste your MongoDB Atlas URI in Render when prompted
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CORS_ORIGIN
+        value: https://bypass-fx.vercel.app
