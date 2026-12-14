@@ -1,0 +1,11 @@
+{
+  "installCommand": "npm --prefix FINAL_EVAL/frontend install",
+  "buildCommand": "npm --prefix FINAL_EVAL/frontend run build",
+  "outputDirectory": "FINAL_EVAL/frontend/dist",
+  "rewrites": [
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
