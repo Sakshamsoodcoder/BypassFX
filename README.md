@@ -25,6 +25,11 @@
 
 Traditional cross-border transfers often lose value to hidden FX spreads and fixed wire fees. **BypassFX** models currencies and transfer providers as a weighted graph: instead of blindly sending a direct corridor (such as `INR → EUR`), it evaluates **direct**, **2-hop** (via 9 major hub currencies), and **3-hop** routes with per-leg percentage and fixed fee deductions, then surfaces the path with the highest net payout.
 
+### Live Deployment Links
+
+- **Frontend (Vercel):** [https://bypass-fx.vercel.app](https://bypass-fx.vercel.app)
+- **Backend API (Render):** [https://bypassfx-api.onrender.com](https://bypassfx-api.onrender.com) · ([API Health Check](https://bypassfx-api.onrender.com/api/health))
+
 ---
 
 ## Project Milestones
